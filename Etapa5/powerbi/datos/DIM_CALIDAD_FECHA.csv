@@ -1,0 +1,6 @@
+﻿id_calidad_fecha,fuente_fecha_inicio,fuente_fecha_fin,fecha_inicio_desconocida,fin_indefinido,ajustada_r08,confiabilidad
+1,ASIGNACIÓN,ASIGNACIÓN,NO,NO,NO,ALTA
+2,ASIGNACIÓN,INDEFINIDA O DESCONOCIDA,NO,SÍ,NO,BAJA
+3,ASIGNACIÓN,PROYECTO (completa nulo),NO,SÍ,NO,BAJA
+4,DESCONOCIDA,INDEFINIDA O DESCONOCIDA,SÍ,SÍ,NO,BAJA
+5,PROYECTO (ajustada R08),PROYECTO (ajustada R08),NO,NO,SÍ,MEDIA (AJUSTADA R08)

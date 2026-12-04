@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OTC SANDBOX - HR Management · Indicadores</title>
+<meta name="description" content="Demo OT Consulting HR Management con indicadores, metas y semáforos, y el antes y después de la propuesta. Datos al 17-nov-2026.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='14' text-anchor='middle' fill='%23cc0000'%3EOT%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside id="side">
+    <div class="logo"><h1>OT<span>CONSULTING</span></h1><p>HR Management</p></div>
+    <nav id="nav"></nav>
+    <div class="side-foot">
+      <button class="sbtn" data-toast="Demo estático: el respaldo se descarga en el sistema real."><i class="fa-solid fa-download"></i> Exportar Respaldo</button>
+      <button class="sbtn" data-toast="Demo estático: no hay respaldo que restaurar."><i class="fa-solid fa-upload"></i> Restaurar Respaldo</button>
+      <div class="note">Datos reales de OTC al 17-nov-2026 · Reto BI · Diego Perez</div>
+    </div>
+  </aside>
+  <div class="main">
+    <header>
+      <button class="menu-btn" id="menuBtn" aria-label="Menú"><i class="fa-solid fa-bars"></i></button>
+      <h2 id="ttl">Módulo de Dashboard</h2>
+      <div class="tog" role="group" aria-label="Versión">
+        <button id="bA" class="a">Hoy: ERP actual</button><button id="bD" class="d">Con la propuesta</button>
+      </div>
+      <div class="hr">
+        <span class="fb"><i class="fa-solid fa-cloud"></i> Datos al 17-nov-2026</span>
+        <span class="avatar" title="Diego Perez">DP</span>
+        <i class="fa-solid fa-arrow-right-from-bracket logout" title="Salir (demo)"></i>
+      </div>
+    </header>
+    <main class="content" id="view"></main>
+  </div>
+</div>
+<div class="tip" id="tip"></div>
+<div class="toast" id="toast"></div>
+<script src="data.js"></script>
+<script src="data2.js"></script>
+<script src="app.js"></script>
+<script src="features.js"></script>
+<script src="network.js"></script>
+<script src="crm.js"></script>
+<script src="clientes.js"></script>
+<script src="home.js"></script>
+<script src="files.js"></script>
+<script src="conclusiones.js"></script>
+<script src="polish.js"></script>
+<script src="alerts-core.js"></script>
+<script src="historial.js"></script>
+<script src="alertas.js"></script>
+<script src="chat.js"></script>
+<script src="chat2.js"></script>
+<script src="chat3.js"></script>
+<script src="kb.js"></script>
+<script src="chat4.js"></script>
+<script src="chat5.js"></script>
+<script>OTCApp.start();</script>
+</body>
+</html>

@@ -1,0 +1,220 @@
+createOrReplace
+
+	relationship rel_asig_rol
+		fromColumn: HECHOS_ASIGNACION.codigo_rol
+		toColumn: DIM_ROL.codigo_rol
+
+	relationship rel_asig_fecha_inicio
+		fromColumn: HECHOS_ASIGNACION.id_fecha_inicio
+		toColumn: DIM_FECHA.id_fecha
+
+	relationship rel_asig_fecha_fin
+		fromColumn: HECHOS_ASIGNACION.id_fecha_fin
+		toColumn: DIM_FECHA.id_fecha
+		isActive: false
+
+	relationship rel_equipo_dim
+		fromColumn: HECHOS_EQUIPO.codigo_activo
+		toColumn: DIM_EQUIPO.codigo_activo
+
+	relationship rel_habilidad_dim
+		fromColumn: HECHOS_HABILIDAD.codigo_habilidad
+		toColumn: DIM_HABILIDAD.codigo_habilidad
+
+	relationship rel_colab_departamento
+		fromColumn: DIM_COLABORADOR.codigo_departamento
+		toColumn: DIM_DEPARTAMENTO.codigo_departamento
+
+	ref table HECHOS_ASIGNACION
+
+		measure 'Colaboradores activos' = CALCULATE(COUNTROWS(DIM_COLABORADOR), DIM_COLABORADOR[es_activo] = 1)
+			formatString: #,0
+			displayFolder: P1 Utilización y banca
+
+		measure 'Activos asignados' = CALCULATE(COUNTROWS(DIM_COLABORADOR), DIM_COLABORADOR[es_activo] = 1, DIM_COLABORADOR[tiene_asignacion] = 1)
+			formatString: #,0
+			displayFolder: P1 Utilización y banca
+
+		measure 'Tasa de utilizacion' = DIVIDE([Activos asignados], [Colaboradores activos])
+			formatString: 0.0%
+			displayFolder: P1 Utilización y banca
+
+		measure 'Meta utilizacion' = 0.85
+			formatString: 0%
+			displayFolder: P1 Utilización y banca
+
+		measure 'Activos en banca' = CALCULATE(COUNTROWS(DIM_COLABORADOR), DIM_COLABORADOR[es_activo] = 1, DIM_COLABORADOR[en_banca] = 1) + 0
+			formatString: #,0
+			displayFolder: P1 Utilización y banca
+
+		measure 'Banca ajustada sin vencidas' = CALCULATE(COUNTROWS(DIM_COLABORADOR), DIM_COLABORADOR[es_activo] = 1, DIM_COLABORADOR[en_banca_ajustada] = 1) + 0
+			formatString: #,0
+			displayFolder: P1 Utilización y banca
+
+		measure 'Brecha a meta (personas)' = ROUNDUP(0.85 * [Colaboradores activos], 0) - [Activos asignados]
+			formatString: #,0
+			displayFolder: P1 Utilización y banca
+
+		measure 'Asignaciones' = COUNTROWS(HECHOS_ASIGNACION) + 0
+			formatString: #,0
+			displayFolder: P2 Vencimientos
+
+		measure 'Asignaciones vencidas' = CALCULATE(COUNTROWS(HECHOS_ASIGNACION), DIM_ESTADO_ASIGNACION[estado_vigencia] = "VENCIDA") + 0
+			formatString: #,0
+			displayFolder: P2 Vencimientos
+
+		measure 'Por vencer 90 dias' = CALCULATE(COUNTROWS(HECHOS_ASIGNACION), HECHOS_ASIGNACION[dias_para_fin] >= 0, HECHOS_ASIGNACION[dias_para_fin] <= 90) + 0
+			formatString: #,0
+			displayFolder: P2 Vencimientos
+
+		measure 'Asignaciones sin fecha fin' = CALCULATE(COUNTROWS(HECHOS_ASIGNACION), DIM_ESTADO_ASIGNACION[estado_vigencia] = "INDEFINIDA / SIN FECHA FIN") + 0
+			formatString: #,0
+			displayFolder: P2 Vencimientos
+
+		measure 'Personas libres al vencer' = CALCULATE(DISTINCTCOUNT(HECHOS_ASIGNACION[id_colaborador]), DIM_ESTADO_ASIGNACION[persona_libre_al_vencer] = "SÍ") + 0
+			formatString: #,0
+			displayFolder: P2 Vencimientos
+
+		measure '% fechas confiables' = DIVIDE(CALCULATE(COUNTROWS(HECHOS_ASIGNACION), DIM_CALIDAD_FECHA[confiabilidad] <> "BAJA"), COUNTROWS(HECHOS_ASIGNACION))
+			formatString: 0%
+			displayFolder: P2 Vencimientos
+
+		measure 'Proyectos' = COUNTROWS(DIM_PROYECTO)
+			formatString: #,0
+			displayFolder: P3 Proyectos
+
+		measure 'Proyectos en curso' = CALCULATE(COUNTROWS(DIM_PROYECTO), DIM_PROYECTO[es_en_curso] = 1) + 0
+			formatString: #,0
+			displayFolder: P3 Proyectos
+
+		measure 'En curso sin personal' = CALCULATE(COUNTROWS(DIM_PROYECTO), DIM_PROYECTO[es_en_curso] = 1, DIM_PROYECTO[sin_personal] = 1) + 0
+			formatString: #,0
+			displayFolder: P3 Proyectos
+
+		measure '% proyectos sin cobertura' = DIVIDE([En curso sin personal], [Proyectos en curso])
+			formatString: 0%
+			displayFolder: P3 Proyectos
+
+		measure 'Proyectos vencidos' = CALCULATE(COUNTROWS(DIM_PROYECTO), DIM_PROYECTO[vencido] = 1) + 0
+			formatString: #,0
+			displayFolder: P3 Proyectos
+
+		measure 'Proyectos sin PM' = CALCULATE(COUNTROWS(DIM_PROYECTO), DIM_PROYECTO[pm_otc] = "SIN PM") + 0
+			formatString: #,0
+			displayFolder: P3 Proyectos
+
+		measure 'Costo hora promedio' = CALCULATE(AVERAGE(DIM_COLABORADOR[costo_hora]), DIM_COLABORADOR[es_activo] = 1)
+			formatString: \$#,0.0
+			displayFolder: P4 Costo por hora
+
+		measure 'Costo hora mediana' = CALCULATE(MEDIAN(DIM_COLABORADOR[costo_hora]), DIM_COLABORADOR[es_activo] = 1)
+			formatString: \$#,0.0
+			displayFolder: P4 Costo por hora
+
+		measure 'Costo mensual asignado' = SUM(HECHOS_ASIGNACION[costo_mensual_asignado]) + 0
+			formatString: \$#,0
+			displayFolder: P5 Costo de proyectos
+
+		measure 'Personas asignadas' = DISTINCTCOUNT(HECHOS_ASIGNACION[id_colaborador]) + 0
+			formatString: #,0
+			displayFolder: P5 Costo de proyectos
+
+		measure '% costo en proyecto comodin' = DIVIDE(CALCULATE([Costo mensual asignado], DIM_PROYECTO[proyecto_comodin] = 1), CALCULATE([Costo mensual asignado], ALL(DIM_PROYECTO)))
+			formatString: 0.0%
+			displayFolder: P5 Costo de proyectos
+
+		measure 'Costo mensual banca' = SUM(DIM_COLABORADOR[costo_mensual_banca]) + 0
+			formatString: \$#,0
+			displayFolder: P6 Costo de la banca
+
+		measure 'Nomina activa' = CALCULATE(SUM(DIM_COLABORADOR[costo_mensual]), DIM_COLABORADOR[es_activo] = 1)
+			formatString: \$#,0
+			displayFolder: P6 Costo de la banca
+
+		measure 'Peso de la banca' = DIVIDE([Costo mensual banca], [Nomina activa])
+			formatString: 0.0%
+			displayFolder: P6 Costo de la banca
+
+		measure 'Meta peso banca' = 0.10
+			formatString: 0%
+			displayFolder: P6 Costo de la banca
+
+		measure 'Costo anual banca' = [Costo mensual banca] * 12
+			formatString: \$#,0
+			displayFolder: P6 Costo de la banca
+
+		measure 'Personas nivel 3+' = CALCULATE(SUM(HECHOS_HABILIDAD[es_nivel3plus]), HECHOS_HABILIDAD[es_activo] = 1) + 0
+			formatString: #,0
+			displayFolder: P7 Habilidades
+
+		measure 'Expertos activos' = CALCULATE(SUM(HECHOS_HABILIDAD[es_experto]), HECHOS_HABILIDAD[es_activo] = 1) + 0
+			formatString: #,0
+			displayFolder: P7 Habilidades
+
+		measure 'Habilidades con menos de 2 expertos' = COUNTROWS(FILTER(VALUES(DIM_HABILIDAD[codigo_habilidad]), [Personas nivel 3+] < 2)) + 0
+			formatString: #,0
+			displayFolder: P7 Habilidades
+
+		measure 'Habilidades sin nadie nivel 3+' = COUNTROWS(FILTER(VALUES(DIM_HABILIDAD[codigo_habilidad]), [Personas nivel 3+] = 0)) + 0
+			formatString: #,0
+			displayFolder: P7 Habilidades
+
+		measure 'Nivel promedio' = CALCULATE(AVERAGE(HECHOS_HABILIDAD[nivel_num]), HECHOS_HABILIDAD[es_activo] = 1)
+			formatString: 0.00
+			displayFolder: P7 Habilidades
+
+		measure 'Banca con matriz confiable' = CALCULATE(COUNTROWS(DIM_COLABORADOR), DIM_COLABORADOR[es_activo] = 1, DIM_COLABORADOR[en_banca] = 1, DIM_COLABORADOR[matriz_confiable] = 1) + 0
+			formatString: #,0
+			displayFolder: P8 Banca con perfil
+
+		measure 'Bajas' = CALCULATE(COUNTROWS(DIM_COLABORADOR), DIM_COLABORADOR[estatus_corte] = "BAJA") + 0
+			formatString: #,0
+			displayFolder: P9 Bajas
+
+		measure 'Bajas sin fecha' = CALCULATE(COUNTROWS(DIM_COLABORADOR), DIM_COLABORADOR[estatus_corte] = "BAJA", DIM_COLABORADOR[baja_sin_fecha] = 1) + 0
+			formatString: #,0
+			displayFolder: P9 Bajas
+
+		measure 'Expedientes completos' = CALCULATE(COUNTROWS(DIM_COLABORADOR), DIM_COLABORADOR[es_activo] = 1, DIM_COLABORADOR[expediente_completo] = 1) + 0
+			formatString: #,0
+			displayFolder: P10 Expediente RH
+
+		measure '% expedientes completos' = DIVIDE([Expedientes completos], [Colaboradores activos])
+			formatString: 0%
+			displayFolder: P10 Expediente RH
+
+		measure 'Contratos pendientes' = CALCULATE(COUNTROWS(DIM_COLABORADOR), DIM_COLABORADOR[es_activo] = 1, DIM_COLABORADOR[contrato_estatus] = "PENDIENTE") + 0
+			formatString: #,0
+			displayFolder: P10 Expediente RH
+
+		measure 'Equipos' = SUM(HECHOS_EQUIPO[equipos]) + 0
+			formatString: #,0
+			displayFolder: P11 Equipos
+
+		measure 'Equipos a nombre de bajas' = SUM(HECHOS_EQUIPO[a_nombre_de_baja]) + 0
+			formatString: #,0
+			displayFolder: P11 Equipos
+
+		measure 'Equipos por recuperar' = SUM(HECHOS_EQUIPO[por_recuperar]) + 0
+			formatString: #,0
+			displayFolder: P11 Equipos
+
+		measure 'Valor por recuperar' = SUM(HECHOS_EQUIPO[valor_por_recuperar]) + 0
+			formatString: \$#,0
+			displayFolder: P11 Equipos
+
+		measure 'Equipos con costo desconocido' = SUM(HECHOS_EQUIPO[costo_desconocido]) + 0
+			formatString: #,0
+			displayFolder: P11 Equipos
+
+		measure 'Color utilizacion' = IF([Tasa de utilizacion] >= 0.85, "#2E7D32", IF([Tasa de utilizacion] >= 0.70, "#F9A825", "#C62828"))
+			displayFolder: Semaforos
+
+		measure 'Color peso banca' = IF([Peso de la banca] <= 0.10, "#2E7D32", IF([Peso de la banca] <= 0.20, "#F9A825", "#C62828"))
+			displayFolder: Semaforos
+
+		measure 'Titulo utilizacion' = "Utilización " & FORMAT([Tasa de utilizacion], "0%") & " vs meta 85%: faltan " & [Brecha a meta (personas)] & " personas por asignar"
+			displayFolder: Semaforos
+
+		measure 'Titulo banca' = "La banca cuesta " & FORMAT([Costo mensual banca], "$#,0") & " al mes (" & FORMAT([Peso de la banca], "0%") & " de la nómina activa; meta 10%)"
+			displayFolder: Semaforos

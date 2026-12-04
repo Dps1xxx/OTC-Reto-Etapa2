@@ -1,0 +1,6 @@
+﻿id_estado,tipo_asignacion,estatus_asignacion,estado_vigencia,persona_libre_al_vencer,orden_vigencia
+1,ASIGNACIÓN,EN CURSO,INDEFINIDA / SIN FECHA FIN,N/A,6
+2,PROYECTO,EN CURSO,INDEFINIDA / SIN FECHA FIN,N/A,6
+3,PROYECTO,EN CURSO,MÁS DE 90 DÍAS,SÍ,5
+4,PROYECTO,EN CURSO,VENCIDA,NO,1
+5,PROYECTO,EN CURSO,VENCIDA,SÍ,1

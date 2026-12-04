@@ -1,0 +1,31 @@
+createOrReplace
+
+	ref table HECHOS_ASIGNACION
+
+		measure 'Costo persona en banca' = CALCULATE(SUM(DIM_COLABORADOR[costo_mensual]), KEEPFILTERS(DIM_COLABORADOR[en_banca] = 1), KEEPFILTERS(DIM_COLABORADOR[es_activo] = 1))
+			formatString: \$#,0
+			displayFolder: Listas
+
+		measure 'Dias para fin' = MIN(HECHOS_ASIGNACION[dias_para_fin])
+			formatString: #,0
+			displayFolder: Listas
+
+		measure 'Costo asignacion vencida' = CALCULATE(SUM(HECHOS_ASIGNACION[costo_mensual_asignado]), KEEPFILTERS(DIM_ESTADO_ASIGNACION[estado_vigencia] = "VENCIDA"))
+			formatString: \$#,0
+			displayFolder: Listas
+
+		measure 'Proyecto en riesgo' = CALCULATE(COUNTROWS(DIM_PROYECTO), KEEPFILTERS(DIM_PROYECTO[situacion_proyecto] IN {"EN CURSO SIN PERSONAL", "VENCIDO"}))
+			formatString: #,0
+			displayFolder: Listas
+
+		measure 'Valor equipo por recuperar' = CALCULATE(SUM(HECHOS_EQUIPO[equipos]), KEEPFILTERS(HECHOS_EQUIPO[por_recuperar] = 1))
+			formatString: #,0
+			displayFolder: Listas
+
+		measure 'Expertos (habilidad en riesgo)' = VAR p = [Personas nivel 3+] RETURN IF(p < 2, p)
+			formatString: #,0
+			displayFolder: Listas
+
+		measure 'Docs pendientes' = CALCULATE(SUM(DIM_COLABORADOR[docs_basicos_ok]), DIM_COLABORADOR[es_activo] = 1)
+			formatString: #,0
+			displayFolder: Listas

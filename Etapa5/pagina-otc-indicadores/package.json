@@ -1,0 +1,14 @@
+{
+  "name": "otc-indicadores",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Indicadores y asistente del ERP de OT Consulting (sitio estático + funciones de Vercel, solo lectura).",
+  "engines": { "node": "22.x" },
+  "scripts": {
+    "start": "node pruebas/servidor-local.js",
+    "test": "node pruebas/conector-crm.test.js && node pruebas/asistente.test.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0"
+  }
+}
