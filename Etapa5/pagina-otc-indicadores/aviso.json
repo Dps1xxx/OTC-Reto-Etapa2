@@ -1,0 +1,5 @@
+{
+  "id": 2,
+  "hora": "2026-12-02T03:10:00-06:00",
+  "texto": "*YA TERMINÉ* ✅ Todo quedó listo y publicado. Parte 2: el asistente «Pregúntale al ERP» ahora sabe unos 100 temas (la clase de BI, Gartner, el negocio y cómo usar cada módulo), analiza los datos del ERP y del CRM (IA y Comercios), entiende faltas de ortografía y preguntas encadenadas, y trae un botón «Claude» opcional para respuestas con razonamiento; para encenderlo solo falta tu llave de Anthropic en Vercel, la pones tú. Los 3 guiones (general, los 3 puntos más importantes con el CRM y \"Un lunes en OT Consulting\") están en el hilo. Revisa todo aquí: https://otc-indicadores.vercel.app"
+}

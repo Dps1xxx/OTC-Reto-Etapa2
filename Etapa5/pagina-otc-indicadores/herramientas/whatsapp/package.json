@@ -1,0 +1,14 @@
+{
+  "name": "otc-whatsapp-puente",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Manda el resumen semanal de OT Consulting a tu propio WhatsApp (vinculando tu WhatsApp con un código QR).",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node puente.mjs", "ver": "node puente.mjs --ver" },
+  "dependencies": {
+    "@whiskeysockets/baileys": "7.0.0",
+    "pino": "^9.6.0",
+    "qrcode": "1.5.4"
+  }
+}

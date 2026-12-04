@@ -1,0 +1,54 @@
+# Variables de entorno del proyecto en Vercel (Settings → Environment Variables).
+# ESTE ARCHIVO ES SOLO UNA GUÍA: no pongas aquí valores reales, y nunca los subas al repositorio.
+# Después de cambiar variables hay que volver a desplegar (Deployments → Redeploy).
+
+# ───────── 0. CRM de muestra (datos de EJEMPLO): no necesita ninguna variable ─────────
+# En Integración CRM → CRM de muestra funciona solo, con la opción ?demo=1 de /api/crm. Mientras no haya CRM real, no hace falta configurar nada.
+# Opcional: que el correo semanal sume la línea de ventas con esos datos de ejemplo (la marca como ejemplo):
+# CRM_PROVIDER=demo
+# CRM_ACCESS_KEY=                                  # solo si además quieres usar /api/crm sin ?demo=1
+
+# ───────── 1. CRM por API / JSON (api/crm.js y api/_crm.js) ─────────
+# Un CRM propio en Vercel, o cualquier otro que responda JSON, se conecta con el modo "rest".
+CRM_PROVIDER=rest
+CRM_BASE_URL=https://mi-crm.vercel.app          # dirección del CRM (https)
+CRM_PATH=/api/oportunidades                      # ruta que devuelve las oportunidades (puede traer ?parametros)
+CRM_TOKEN=                                       # token o llave de la API del CRM
+CRM_ACCESS_KEY=                                  # clave larga al azar; la escribes en Integración CRM para poder leer
+
+# Opcionales (solo si hacen falta):
+# CRM_AUTH=bearer                  # bearer | header | basic | query | none
+# CRM_AUTH_HEADER=x-api-key        # nombre del encabezado cuando CRM_AUTH=header
+# CRM_AUTH_QUERY=api_key           # nombre del parámetro cuando CRM_AUTH=query
+# CRM_USER=                        # usuario cuando CRM_AUTH=basic (el token es la contraseña)
+# CRM_HEADERS={"x-vercel-protection-bypass":"…"}   # encabezados extra en JSON
+# CRM_METHOD=GET                   # GET (por defecto) o POST
+# CRM_BODY={"estado":"abiertas"}   # cuerpo JSON de la consulta si CRM_METHOD=POST
+# CRM_ARRAY_PATH=data.items        # dónde está la lista dentro de la respuesta (si no es un arreglo directo)
+# CRM_NEXT_PATH=links.next         # dónde viene la dirección de la página siguiente
+# CRM_PAGE_PARAM=page              # o el parámetro con el número de página
+# CRM_PAGE_MAX=5                   # máximo de páginas a leer (1 a 10)
+# CRM_FIELD_MAP={"cli":"cuenta.nombre","nom":"titulo","etapa":"fase","monto":"importe","prob":"probabilidad","cierre":"fecha_cierre","inicio":"inicio","personas":"personas","meses":"meses","perfil":"perfil"}
+#
+# HubSpot, Pipedrive y Salesforce: CRM_PROVIDER=hubspot | pipedrive | salesforce, más CRM_TOKEN y CRM_ACCESS_KEY
+# (Salesforce también CRM_BASE_URL). Lo que espera el tablero de cada oportunidad:
+#   cli, nom, etapa, monto, prob (0–100), cierre (AAAA-MM-DD); opcionales: inicio, personas, meses, perfil.
+
+# ───────── 2. Alertas semanales por correo (api/alertas.js) ─────────
+RESEND_API_KEY=                                  # llave de Resend (empieza con re_)
+ALERT_EMAIL_FROM=OT Consulting <alertas@tudominio.com>   # sin dominio verificado, Resend solo entrega al dueño de la cuenta
+ALERT_RECIPIENTS=                                # JSON que genera el módulo Alertas por correo (o usa ALERT_EMAIL_TO)
+# ALERT_EMAIL_TO=ana@empresa.com,beto@empresa.com   # alternativa simple: correos separados por coma
+CRON_SECRET=                                     # cadena larga al azar; Vercel la manda sola en el envío de los lunes
+ALERT_ACCESS_KEY=                                # otra cadena al azar; clave de los botones del módulo Alertas
+# ALERT_BASE_URL=https://tu-sitio.vercel.app     # enlaces del correo (si falta usa el dominio de producción)
+
+# ───────── 3. Modo Gemini del asistente (api/asistente.js) — opcional ─────────
+# El asistente de la página funciona sin nada de esto. Con estas variables aparece el botón «Gemini» y las respuestas salen de Gemini.
+GEMINI_API_KEY=                                  # llave de Google AI Studio (aistudio.google.com/apikey); sin ella el modo Gemini queda apagado
+ASSISTANT_ACCESS_KEY=                            # cadena larga al azar; se escribe una vez en el chat. Sin ella nadie puede usar el modo (protege tu cuenta)
+# ASSISTANT_MODEL=gemini-2.5-flash               # modelo fijo; si falta, prueba gemini-3.8-flash, gemini-3-flash-preview y gemini-2.5-flash
+# ASSISTANT_EFFORT=high                          # low | medium | high (por defecto) | xhigh | max: más alto razona más y cuesta más
+# ASSISTANT_MAX_TOKENS=16000                     # tope de tokens por respuesta (1000 a 32000)
+# ASSISTANT_PROVIDER=gemini                      # gemini (por defecto) | claude: con «claude» el mismo botón usa Claude y pide ANTHROPIC_API_KEY
+# ANTHROPIC_API_KEY=                             # solo si ASSISTANT_PROVIDER=claude (console.anthropic.com)

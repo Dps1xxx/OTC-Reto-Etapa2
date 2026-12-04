@@ -1,0 +1,163 @@
+// =====================================================================
+// Reto OT Consulting · Power BI · Medidas DAX por pregunta de análisis
+// Modelo: constelación otc_dw (3 hechos + 9 dimensiones) · corte 17-nov-2026
+// Crea las medidas en la tabla HECHOS_ASIGNACION (o en una tabla "Medidas").
+// Formato sugerido entre corchetes al final de cada bloque.
+// =====================================================================
+
+// ---------- P1 · Utilización y banca --------------------------------
+Colaboradores activos =
+CALCULATE ( COUNTROWS ( DIM_COLABORADOR ), DIM_COLABORADOR[es_activo] = 1 )          // [Entero]
+
+Activos asignados =
+CALCULATE ( COUNTROWS ( DIM_COLABORADOR ),
+    DIM_COLABORADOR[es_activo] = 1, DIM_COLABORADOR[tiene_asignacion] = 1 )          // [Entero]
+
+Tasa de utilizacion =
+DIVIDE ( [Activos asignados], [Colaboradores activos] )                              // [Porcentaje, 1 decimal]  meta >= 85 %
+
+Activos en banca =
+CALCULATE ( COUNTROWS ( DIM_COLABORADOR ),
+    DIM_COLABORADOR[es_activo] = 1, DIM_COLABORADOR[en_banca] = 1 )                  // [Entero]
+
+Banca ajustada (sin vencidas) =
+CALCULATE ( COUNTROWS ( DIM_COLABORADOR ),
+    DIM_COLABORADOR[es_activo] = 1, DIM_COLABORADOR[en_banca_ajustada] = 1 )         // [Entero]
+
+Brecha a meta utilizacion (personas) =
+ROUNDUP ( 0.85 * [Colaboradores activos], 0 ) - [Activos asignados]                  // [Entero]
+
+// ---------- P2 · Vencimientos ----------------------------------------
+Asignaciones =
+COUNTROWS ( HECHOS_ASIGNACION )                                                      // [Entero]
+
+Asignaciones vencidas =
+CALCULATE ( [Asignaciones], DIM_ESTADO_ASIGNACION[estado_vigencia] = "VENCIDA" ) + 0
+
+Por vencer 90 dias =
+CALCULATE ( [Asignaciones],
+    HECHOS_ASIGNACION[dias_para_fin] >= 0, HECHOS_ASIGNACION[dias_para_fin] <= 90 ) + 0
+
+Asignaciones sin fecha fin =
+CALCULATE ( [Asignaciones],
+    DIM_ESTADO_ASIGNACION[estado_vigencia] = "INDEFINIDA / SIN FECHA FIN" ) + 0
+
+Personas libres al vencer =
+CALCULATE ( DISTINCTCOUNT ( HECHOS_ASIGNACION[id_colaborador] ),
+    DIM_ESTADO_ASIGNACION[persona_libre_al_vencer] = "SÍ" ) + 0
+
+% fechas confiables =
+DIVIDE ( CALCULATE ( [Asignaciones], DIM_CALIDAD_FECHA[confiabilidad] <> "BAJA" ), [Asignaciones] )
+
+// ---------- P3 · Proyectos --------------------------------------------
+Proyectos =
+COUNTROWS ( DIM_PROYECTO )
+
+Proyectos en curso =
+CALCULATE ( COUNTROWS ( DIM_PROYECTO ), DIM_PROYECTO[es_en_curso] = 1 )
+
+En curso sin personal =
+CALCULATE ( COUNTROWS ( DIM_PROYECTO ),
+    DIM_PROYECTO[es_en_curso] = 1, DIM_PROYECTO[sin_personal] = 1 ) + 0
+
+% proyectos sin cobertura =
+DIVIDE ( [En curso sin personal], [Proyectos en curso] )                             // meta 0 %
+
+Proyectos vencidos =
+CALCULATE ( COUNTROWS ( DIM_PROYECTO ), DIM_PROYECTO[vencido] = 1 ) + 0
+
+Proyectos sin PM =
+CALCULATE ( COUNTROWS ( DIM_PROYECTO ), DIM_PROYECTO[pm_otc] = "SIN PM" ) + 0
+
+// ---------- P4 · Costo por hora ---------------------------------------
+Costo hora promedio =
+CALCULATE ( AVERAGE ( DIM_COLABORADOR[costo_hora] ), DIM_COLABORADOR[es_activo] = 1 )   // [Moneda, 1 decimal]
+
+Costo hora mediana =
+CALCULATE ( MEDIAN ( DIM_COLABORADOR[costo_hora] ), DIM_COLABORADOR[es_activo] = 1 )
+
+// ---------- P5 · Costo por proyecto y cliente ------------------------
+Costo mensual asignado =
+SUM ( HECHOS_ASIGNACION[costo_mensual_asignado] )                                    // [Moneda, 0 decimales]
+
+Personas asignadas =
+DISTINCTCOUNT ( HECHOS_ASIGNACION[id_colaborador] )
+
+% costo en proyecto comodin =
+DIVIDE ( CALCULATE ( [Costo mensual asignado], DIM_PROYECTO[proyecto_comodin] = 1 ),
+         CALCULATE ( [Costo mensual asignado], ALL ( DIM_PROYECTO ) ) )
+
+// ---------- P6 · Costo de la banca ------------------------------------
+Costo mensual banca =
+SUM ( DIM_COLABORADOR[costo_mensual_banca] )
+
+Nomina activa =
+CALCULATE ( SUM ( DIM_COLABORADOR[costo_mensual] ), DIM_COLABORADOR[es_activo] = 1 )
+
+Peso de la banca =
+DIVIDE ( [Costo mensual banca], [Nomina activa] )                                    // meta <= 10 %
+
+Costo anual banca =
+[Costo mensual banca] * 12
+
+// ---------- P7 · Habilidades ------------------------------------------
+Personas nivel 3+ =
+CALCULATE ( SUM ( HECHOS_HABILIDAD[es_nivel3plus] ), HECHOS_HABILIDAD[es_activo] = 1 ) + 0
+
+Expertos activos =
+CALCULATE ( SUM ( HECHOS_HABILIDAD[es_experto] ), HECHOS_HABILIDAD[es_activo] = 1 ) + 0
+
+Habilidades con < 2 expertos =
+COUNTROWS ( FILTER ( VALUES ( DIM_HABILIDAD[codigo_habilidad] ), [Personas nivel 3+] < 2 ) ) + 0
+
+Habilidades sin nadie nivel 3+ =
+COUNTROWS ( FILTER ( VALUES ( DIM_HABILIDAD[codigo_habilidad] ), [Personas nivel 3+] = 0 ) ) + 0
+
+Nivel promedio =
+CALCULATE ( AVERAGE ( HECHOS_HABILIDAD[nivel_num] ), HECHOS_HABILIDAD[es_activo] = 1 )
+
+// ---------- P8 · Banca con perfil -------------------------------------
+Banca con matriz confiable =
+CALCULATE ( [Activos en banca], DIM_COLABORADOR[matriz_confiable] = 1 ) + 0
+
+// ---------- P9 · Bajas ------------------------------------------------
+Bajas =
+CALCULATE ( COUNTROWS ( DIM_COLABORADOR ), DIM_COLABORADOR[estatus_corte] = "BAJA" ) + 0
+
+Bajas sin fecha =
+CALCULATE ( [Bajas], DIM_COLABORADOR[baja_sin_fecha] = 1 ) + 0
+
+// ---------- P10 · Expediente de RH -----------------------------------
+Expedientes completos =
+CALCULATE ( COUNTROWS ( DIM_COLABORADOR ),
+    DIM_COLABORADOR[es_activo] = 1, DIM_COLABORADOR[expediente_completo] = 1 ) + 0
+
+% expedientes completos =
+DIVIDE ( [Expedientes completos], [Colaboradores activos] )                          // meta 100 %
+
+Contratos pendientes =
+CALCULATE ( COUNTROWS ( DIM_COLABORADOR ),
+    DIM_COLABORADOR[es_activo] = 1, DIM_COLABORADOR[contrato_estatus] = "PENDIENTE" ) + 0
+
+// ---------- P11 · Equipos ---------------------------------------------
+Equipos =
+SUM ( HECHOS_EQUIPO[equipos] )
+
+Equipos a nombre de bajas =
+SUM ( HECHOS_EQUIPO[a_nombre_de_baja] )
+
+Equipos por recuperar =
+SUM ( HECHOS_EQUIPO[por_recuperar] )                                                 // meta 0
+
+Valor por recuperar =
+SUM ( HECHOS_EQUIPO[valor_por_recuperar] )
+
+Equipos con costo desconocido =
+SUM ( HECHOS_EQUIPO[costo_desconocido] )
+
+// ---------- Semáforos (formato condicional por valor de campo) -----
+Color utilizacion =
+IF ( [Tasa de utilizacion] >= 0.85, "#2E7D32", IF ( [Tasa de utilizacion] >= 0.70, "#F9A825", "#C62828" ) )
+
+Color peso banca =
+IF ( [Peso de la banca] <= 0.10, "#2E7D32", IF ( [Peso de la banca] <= 0.20, "#F9A825", "#C62828" ) )

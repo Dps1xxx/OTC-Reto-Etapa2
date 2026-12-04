@@ -1,0 +1,163 @@
+createOrReplace
+
+	table DIM_ROL
+
+		column codigo_rol
+			dataType: string
+			summarizeBy: none
+			sourceColumn: codigo_rol
+
+		column rol
+			dataType: string
+			summarizeBy: none
+			sourceColumn: rol
+
+		column nivel
+			dataType: string
+			summarizeBy: none
+			sourceColumn: nivel
+
+		column familia_puesto
+			dataType: string
+			summarizeBy: none
+			sourceColumn: familia_puesto
+
+		column codigo_departamento
+			dataType: string
+			summarizeBy: none
+			sourceColumn: codigo_departamento
+
+		column departamento
+			dataType: string
+			summarizeBy: none
+			sourceColumn: departamento
+
+		partition DIM_ROL = m
+			mode: import
+			source =
+					let
+					  Source = Excel.Workbook(Web.Contents("https://tecmx-my.sharepoint.com/personal/a01236912_tec_mx/Documents/diegoOT_modelo_OTC_PowerBI.xlsx"), null, true),
+					  Hoja = Source{[Item = "DIM_ROL", Kind = "Sheet"]}[Data],
+					  #"Encabezados promovidos" = Table.PromoteHeaders(Hoja, [PromoteAllScalars = true]),
+					  #"Tipos cambiados" = Table.TransformColumnTypes(#"Encabezados promovidos", {{"codigo_rol", type text}, {"rol", type text}, {"nivel", type text}, {"familia_puesto", type text}, {"codigo_departamento", type text}, {"departamento", type text}})
+					in
+					  #"Tipos cambiados"
+
+	table DIM_EQUIPO
+
+		column codigo_activo
+			dataType: string
+			summarizeBy: none
+			sourceColumn: codigo_activo
+
+		column descripcion
+			dataType: string
+			summarizeBy: none
+			sourceColumn: descripcion
+
+		column tipo
+			dataType: string
+			summarizeBy: none
+			sourceColumn: tipo
+
+		column marca
+			dataType: string
+			summarizeBy: none
+			sourceColumn: marca
+
+		column modelo
+			dataType: string
+			summarizeBy: none
+			sourceColumn: modelo
+
+		column serie
+			dataType: string
+			summarizeBy: none
+			sourceColumn: serie
+
+		column situacion_equipo
+			dataType: string
+			summarizeBy: none
+			sourceColumn: situacion_equipo
+
+		partition DIM_EQUIPO = m
+			mode: import
+			source =
+					let
+					  Source = Excel.Workbook(Web.Contents("https://tecmx-my.sharepoint.com/personal/a01236912_tec_mx/Documents/diegoOT_modelo_OTC_PowerBI.xlsx"), null, true),
+					  Hoja = Source{[Item = "DIM_EQUIPO", Kind = "Sheet"]}[Data],
+					  #"Encabezados promovidos" = Table.PromoteHeaders(Hoja, [PromoteAllScalars = true]),
+					  #"Tipos cambiados" = Table.TransformColumnTypes(#"Encabezados promovidos", {{"codigo_activo", type text}, {"descripcion", type text}, {"tipo", type text}, {"marca", type text}, {"modelo", type text}, {"serie", type text}, {"situacion_equipo", type text}})
+					in
+					  #"Tipos cambiados"
+
+	table DIM_HABILIDAD
+
+		column codigo_habilidad
+			dataType: string
+			summarizeBy: none
+			sourceColumn: codigo_habilidad
+
+		column habilidad
+			dataType: string
+			summarizeBy: none
+			sourceColumn: habilidad
+
+		column tecnologia
+			dataType: string
+			summarizeBy: none
+			sourceColumn: tecnologia
+
+		column tipo_habilidad
+			dataType: string
+			summarizeBy: none
+			sourceColumn: tipo_habilidad
+
+		column habilidad_corta
+			dataType: string
+			summarizeBy: none
+			sourceColumn: habilidad_corta
+
+		partition DIM_HABILIDAD = m
+			mode: import
+			source =
+					let
+					  Source = Excel.Workbook(Web.Contents("https://tecmx-my.sharepoint.com/personal/a01236912_tec_mx/Documents/diegoOT_modelo_OTC_PowerBI.xlsx"), null, true),
+					  Hoja = Source{[Item = "DIM_HABILIDAD", Kind = "Sheet"]}[Data],
+					  #"Encabezados promovidos" = Table.PromoteHeaders(Hoja, [PromoteAllScalars = true]),
+					  #"Tipos cambiados" = Table.TransformColumnTypes(#"Encabezados promovidos", {{"codigo_habilidad", type text}, {"habilidad", type text}, {"tecnologia", type text}, {"tipo_habilidad", type text}, {"habilidad_corta", type text}})
+					in
+					  #"Tipos cambiados"
+
+	table DIM_DEPARTAMENTO
+
+		column codigo_departamento
+			dataType: string
+			summarizeBy: none
+			sourceColumn: codigo_departamento
+
+		column departamento
+			dataType: string
+			summarizeBy: none
+			sourceColumn: departamento
+
+		column objetivo
+			dataType: string
+			summarizeBy: none
+			sourceColumn: objetivo
+
+		column estatus
+			dataType: string
+			summarizeBy: none
+			sourceColumn: estatus
+
+		partition DIM_DEPARTAMENTO = m
+			mode: import
+			source =
+					let
+					  Source = Excel.Workbook(Web.Contents("https://tecmx-my.sharepoint.com/personal/a01236912_tec_mx/Documents/diegoOT_modelo_OTC_PowerBI.xlsx"), null, true),
+					  Hoja = Source{[Item = "DIM_DEPARTAMENTO", Kind = "Sheet"]}[Data],
+					  #"Encabezados promovidos" = Table.PromoteHeaders(Hoja, [PromoteAllScalars = true]),
+					  #"Tipos cambiados" = Table.TransformColumnTypes(#"Encabezados promovidos", {{"codigo_departamento", type text}, {"departamento", type text}, {"objetivo", type text}, {"estatus", type text}})
+					in
+					  #"Tipos cambiados"
