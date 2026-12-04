@@ -4,9 +4,6 @@ Grupo 301 · Tecnológico de Monterrey · Socio formador: OT Consulting · Datos
 
 **Equipo:** Ana Sofía López Martínez (A01646849) · Alexis Arrazola Jimenez (A01664015) · Diego Pérez Sánchez (A01236912) · David Everardo Dix Cedeño (A00841458) · Daniela Martinez Sauceda (A00838718)
 
-## Documento para el socio formador
-**[Propuesta de solución del equipo (PDF)](Propuesta_de_Solucion_Equipo_OT_Consulting.pdf)** ([Word editable](Propuesta_de_Solucion_Equipo_OT_Consulting.docx)): explica la propuesta en general y enlaza a cada apartado de este repositorio.
-
 ## Propuesta en tres líneas
 OT Consulting paga más a gente sin proyecto ($1.99 M al mes, 50.9% de la nómina activa) que a gente asignada, y 4 de 7 proyectos en curso no tienen personal. Proponemos **gestionar la banca como un inventario que cuesta**: un almacén dimensional (Kimball) y un tablero para **ver**, herramientas de staffing y pronóstico para **decidir**, y reglas de captura y alertas para **sostener**. La solución incluye un tablero en Power BI, una solución en Python y la aplicación web OTC Indicadores.
 
